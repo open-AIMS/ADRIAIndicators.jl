@@ -1,5 +1,7 @@
 # ADRIAIndicators.jl
 
+[![codecov](https://codecov.io/gh/open-AIMS/ADRIAIndicators.jl/graph/badge.svg)](https://codecov.io/gh/open-AIMS/ADRIAIndicators.jl)
+
 ADRIAIndicators.jl is a Julia package for summarizing outputs from coral reef ecological
 models. It provides a standardized, dependency-free way to transform high-dimensional
 model outputs, such as coral abundance by reef, time, species and size class, into
