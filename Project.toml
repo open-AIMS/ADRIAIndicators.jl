@@ -1,7 +1,7 @@
 name = "ADRIAIndicators"
 uuid = "05ad51df-066f-4748-8c47-f6b67db83211"
 authors = ["Daniel Tan"]
-version = "0.3.0"
+version = "0.4.0"
 
 [compat]
-julia = "1.11, 1.12"
+julia = "1.11, 1.12, 1.13"
