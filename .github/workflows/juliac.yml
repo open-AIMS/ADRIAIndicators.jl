@@ -1,0 +1,26 @@
+name: JuliaC
+on:
+  pull_request:
+    paths:
+      - 'src/**'
+  schedule:
+    - cron: '17 3 * * 1'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  trim:
+    name: Trimmed build - Julia 1.12
+    runs-on: ubuntu-latest
+    # Informational only: not a required check.
+    continue-on-error: true
+    steps:
+      - uses: actions/checkout@v4
+      - uses: julia-actions/setup-julia@v2
+        with:
+          version: '1.12'
+      - uses: julia-actions/cache@v2
+      - run: bash test/juliac/build.sh

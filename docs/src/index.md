@@ -13,7 +13,8 @@ volume, fish biomass and overall reef condition.
 
 ## Installation
 
-ADRIAIndicators.jl requires Julia 1.11 or later.
+ADRIAIndicators.jl requires Julia 1.11 or later. Compiling it ahead of time with
+[JuliaC](https://github.com/JuliaLang/JuliaC.jl) requires Julia 1.12 or later.
 
 ```julia
 using Pkg
