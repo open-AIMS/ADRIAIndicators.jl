@@ -101,7 +101,12 @@ cite:
 
 ## Contributing
 
-Contributions are welcome! Please see the [contributing guidelines](CONTRIBUTING.md) for more information.
+Contributions are welcome! Please see the [contributing guidelines](CONTRIBUTING.md) for
+more information.
+
+Bugs and other issues can be reported via creating an
+[issue](https://github.com/open-AIMS/ADRIAIndicators.jl/issues).
+Specific queries can be sent into `decisionsupport[at]aims.gov.au`
 
 ## License
 
