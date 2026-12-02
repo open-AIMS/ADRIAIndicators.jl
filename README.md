@@ -15,6 +15,12 @@ using Pkg
 Pkg.add("ADRIAIndicators")
 ```
 
+or via the package manager:
+
+```julia
+julia> ]add ADRIAIndicators
+```
+
 ## Testing
 
 To run tests in a project environment:
@@ -43,7 +49,7 @@ n_sizes = 6
 n_locations = 5
 
 # Raw model coral cover outputs with dimensions [timesteps ⋅ groups ⋅ sizes ⋅ locations]
-raw_model_cover = rand(Float64, n_timesteps, n_groups, n_sizes, n_locations);
+raw_model_cover = rand(n_timesteps, n_groups, n_sizes, n_locations);
 
 # Juvenile mask with dimensions [groups ⋅ sizes]. Each row corresponds to a functional group,
 # and each column to a size class. Here, the first two size classes are juvenile for all groups.
@@ -71,10 +77,17 @@ relative_juveniles!(raw_model_cover, is_juvenile, rel_juveniles_out);
 - Juvenile Indicator
 - Coral Diversity
 - Coral Evenness
-- Reef Condition Index
 - Reef Biodiversity Condition Index
-- Reef Tourism Index
-- Reef Fish Index
+- Reef Condition Index (RCI)
+- Reef Tourism Index (RTI)
+- Reef Fish Index (RFI)
+
+For the latter three (RCI, RTI, RFI), in addition to this package users are requested to
+cite:
+
+> Heneghan, R.F., Scheufele, G., Bozec, YM. et al. A framework to inform economic valuation
+> of non-use benefits from coral reef intervention efforts. Coral Reefs 45, 1337–1350
+> (2026). https://doi.org/10.1007/s00338-026-02844-9
 
 ## Contributing
 
