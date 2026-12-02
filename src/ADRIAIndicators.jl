@@ -1,5 +1,7 @@
 module ADRIAIndicators
 
+include("utils.jl")
+
 include("conversions.jl")
 
 include("metrics.jl")
@@ -19,7 +21,7 @@ public ltmp_cover_to_relative_cover, ltmp_cover_to_relative_cover!,
 # Shelter volume, diversity and other general metrics
 public absolute_shelter_volume, absolute_shelter_volume!, coral_diversity,
     coral_diversity!, coral_evenness, coral_evenness!, maximum_colony_volume,
-    relative_shelter_volume, relative_shelter_volume!, scenario_metric
+    relative_shelter_volume, relative_shelter_volume!, scenario_metric, scenario_metric!
 
 # Cover aggregations
 public absolute_coral_area, absolute_coral_area!, coral_area_saved, coral_area_saved!,

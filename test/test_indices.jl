@@ -3,8 +3,10 @@ Tests for reef indices.
 """
 
 using Test
-using ADRIAIndicators: reef_condition_index, reef_tourism_index, 
-    reef_tourism_index_no_rubble, reef_biodiversity_condition_index, reef_fish_index
+using ADRIAIndicators: reef_condition_index, reef_condition_index!, reef_tourism_index,
+    reef_tourism_index!, reef_tourism_index_no_rubble, reef_tourism_index_no_rubble!,
+    reef_biodiversity_condition_index, reef_biodiversity_condition_index!, reef_fish_index,
+    reef_fish_index!
 
 @testset "Reef Condition Index" begin
 
@@ -258,4 +260,137 @@ end
 
         @test actual_rti ≈ expected_rti
     end
+end
+
+@testset "Reef Biodiversity Condition Index" begin
+
+    @testset "Mean of Inputs" begin
+        rc = [0.3 0.6]
+        cd = [0.6 0.9]
+        sv = [0.0 0.3]
+
+        expected_rbci = [0.3 0.6]
+        actual_rbci = reef_biodiversity_condition_index(rc, cd, sv)
+
+        @test size(actual_rbci) == size(rc)
+        @test actual_rbci ≈ expected_rbci
+    end
+
+    @testset "Clamping" begin
+        # Means: 1.2 (clamped to 1.0), -0.5 (clamped to 0.0), 1.0 (boundary)
+        rc = [1.5 -0.5 1.0]
+        cd = [1.2 -0.5 1.0]
+        sv = [0.9 -0.5 1.0]
+
+        expected_rbci = [1.0 0.0 1.0]
+        actual_rbci = reef_biodiversity_condition_index(rc, cd, sv)
+
+        @test actual_rbci ≈ expected_rbci
+    end
+
+    @testset "Dimension Mismatch" begin
+        rc = zeros(1, 2)
+        cd = zeros(1, 2)
+        sv = zeros(1, 1)
+
+        @test_throws DimensionMismatch reef_biodiversity_condition_index(rc, cd, sv)
+    end
+end
+
+@testset "Reef Fish Index" begin
+
+    @testset "Core Calculation and Rounding" begin
+        # SC = 1.232 + 0.007476 * (rc * 100), RFI = 0.01 * (-1623.6 + 1883.3 * SC)
+        # rc = 0.0:  SC = 1.232,  RFI = 6.966256   -> 6.97
+        # rc = 0.25: SC = 1.4189, RFI = 10.4861437 -> 10.49
+        # rc = 0.5:  SC = 1.6058, RFI = 14.0060314 -> 14.01
+        # rc = 1.0:  SC = 1.9796, RFI = 21.0458068 -> 21.05
+        rc = [0.0 0.25; 0.5 1.0]
+
+        expected_rfi = [6.97 10.49; 14.01 21.05]
+        actual_rfi = reef_fish_index(rc)
+
+        @test size(actual_rfi) == size(rc)
+        @test actual_rfi ≈ expected_rfi
+    end
+end
+
+@testset "Reef Condition Index Precision" begin
+
+    @testset "Mixed Precision Threshold Boundary" begin
+        # A Float64 shelter volume of exactly 0.30 meets the 0.30 threshold regardless of the
+        # precision of the other inputs.
+        mixed = reef_condition_index(fill(0.40f0, 1, 1), fill(0.30, 1, 1), fill(0.0, 1, 1))
+        all_f64 = reef_condition_index(fill(0.40, 1, 1), fill(0.30, 1, 1), fill(0.0, 1, 1))
+
+        @test eltype(mixed) == Float64
+        @test mixed == all_f64 == fill(0.5, 1, 1)
+    end
+
+    @testset "Mixed Precision Values" begin
+        rc = Float32[0.40 0.0]
+        sv = [0.40 0.30]
+        juv = Float32[0.0 0.25]
+        rubble = [0.15 0.5]
+
+        # Float32 inputs into a Float64 buffer give the Float64 index values.
+        out = zeros(Float64, 1, 2)
+        reef_condition_index!(rc, sv, juv, rubble, out)
+        @test out == [0.7 0.5]
+
+        out32 = zeros(Float32, 1, 2)
+        reef_condition_index!(rc, sv, juv, out32)
+        @test out32 == Float32[0.7 0.5]
+
+        @test reef_condition_index([1 0], [1 0], [0 0]) == [0.9 0.1]
+    end
+
+    @testset "Float32 Threshold Boundaries" begin
+        # All-Float32 inputs are compared against Float32 thresholds: a value equal to
+        # Float32(threshold) meets it and its predecessor does not.
+        rc = Float32[0.35 prevfloat(0.35f0) 0.15 0.0]
+        sv = Float32[0.35 0.35 0.25 prevfloat(0.25f0)]
+        juv = Float32[0.0 0.0 0.0 0.20]
+
+        @test reef_condition_index(rc, sv, juv) == Float32[0.7 0.5 0.3 0.1]
+
+        # Rubble is inverted in Float64 arithmetic: 1.0 - 0.2f0 is below Float32(0.8), so
+        # only the 0.75 rubble threshold is met, while 1.0 - 0.1f0 meets Float32(0.9).
+        rc = Float32[0.25 0.45]
+        sv = Float32[0.0 0.0]
+        juv = Float32[0.0 0.0]
+        rubble = Float32[0.2 0.1]
+
+        @test reef_condition_index(rc, sv, juv, rubble) == Float32[0.3 0.9]
+    end
+end
+
+@testset "Index Dimension Mismatch" begin
+    good = zeros(2, 3)
+    bad = zeros(2, 2)
+
+    for i in 1:4
+        args = [i == j ? bad : good for j in 1:4]
+        @test_throws DimensionMismatch reef_condition_index!(args...)
+    end
+    @test_throws DimensionMismatch reef_condition_index(good, good, bad)
+
+    for i in 1:5
+        args = [i == j ? bad : good for j in 1:5]
+        @test_throws DimensionMismatch reef_condition_index!(args...)
+    end
+    @test_throws DimensionMismatch reef_condition_index(good, good, good, bad)
+
+    for i in 1:4
+        args = [i == j ? bad : good for j in 1:4]
+        @test_throws DimensionMismatch reef_biodiversity_condition_index!(args...)
+    end
+
+    for i in 1:5
+        args = [i == j ? bad : good for j in 1:5]
+        @test_throws DimensionMismatch reef_tourism_index_no_rubble!(args...)
+        @test_throws DimensionMismatch reef_tourism_index!(args...)
+    end
+
+    @test_throws DimensionMismatch reef_fish_index!(good, bad)
 end
