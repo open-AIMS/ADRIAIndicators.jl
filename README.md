@@ -35,7 +35,7 @@ julia> ]test
 
 ## Usage
 
-Each metric has an option to write the metric into a provided buffer, this version of the function is denoted by a `!` at the end of the function name.
+Each metric that returns an array has an option to write the metric into a provided buffer, this version of the function is denoted by a `!` at the end of the function name.
 
 All cover inputs are expected to be provided as cover relative to the habitable area (a proportion between 0 and 1).
 
@@ -67,6 +67,16 @@ rel_juveniles_vec = relative_juveniles(raw_model_cover, is_juvenile_vec);
 # Perform the computation and write the metric into a provided buffer.
 rel_juveniles_out = zeros(Float64, n_timesteps, n_locations);
 relative_juveniles!(raw_model_cover, is_juvenile, rel_juveniles_out);
+```
+
+Arguments may have different real element types, so Float32 model output can be combined
+with Float64 areas without conversion. Allocating methods return the promoted floating point
+type of their inputs, and in-place methods compute in the precision of the provided buffer.
+
+```julia
+import ADRIAIndicators: relative_taxa_cover
+
+relative_taxa_cover(rand(Float32, 10, 6, 6, 5), rand(Float64, 5))  # Matrix{Float64}
 ```
 
 ## Available Metrics

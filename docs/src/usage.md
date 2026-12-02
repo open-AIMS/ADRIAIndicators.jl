@@ -16,6 +16,54 @@ metric aggregated over groups and sizes returns `[timesteps ⋅ locations]`.
 All cover inputs are expected to be provided as cover relative to the habitable area (a
 proportion between 0 and 1).
 
+## Numeric types and mixed precision
+
+Each argument may have any real element type, independently of the others. For example,
+Float32 model output can be combined with Float64 areas without conversion. Any
+`AbstractArray` with one-based indexing, including views and ranges, is accepted as an
+input. Arrays that are not one-based, such as an `OffsetArray`, are rejected with an
+`ArgumentError`.
+
+- Allocating methods return an array whose element type is the promoted floating point type
+  of the inputs: `float(promote_type(...))` of their element types.
+- In-place methods (ending in `!`) compute in the precision of the output buffer: its
+  element type sets the precision of the result, and of any sums accumulated in it. The
+  buffer must have a floating point element type; an integer buffer raises a `MethodError`.
+
+A Float32 buffer uses half the memory of a Float64 one, but each step of a sum over many
+locations or scenarios is then rounded to Float32. For large aggregations, pass a Float64
+buffer.
+
+The Reef Condition Index compares each input against its thresholds in that input's own
+precision, so the category assigned does not depend on the element types of the other
+inputs or of the output buffer.
+
+```@example types
+import ADRIAIndicators: relative_taxa_cover, relative_taxa_cover!
+
+# Float32 cover [timesteps ⋅ groups ⋅ sizes ⋅ locations] and Float64 areas [locations]
+cover = fill(0.1f0, 1, 2, 3, 2)
+area = [1.0e5, 3.0e5]
+
+# Float32 and Float64 inputs promote to Float64
+eltype(relative_taxa_cover(cover, area))
+```
+
+```@example types
+# Compute in Float32
+out_f32 = zeros(Float32, 1, 2)
+relative_taxa_cover!(cover, area, out_f32)
+out_f32
+```
+
+```@example types
+# Compute in Float64. The Float32 input 0.1f0 is widened exactly, so the result is
+# 3 * Float64(0.1f0) rather than 0.3.
+out_f64 = zeros(Float64, 1, 2)
+relative_taxa_cover!(cover, area, out_f64)
+out_f64[1, 1]
+```
+
 ## Importing metrics
 
 Metrics are public but not exported, so `import` the ones you need, or call them as
@@ -126,9 +174,9 @@ per timestep and location.
 rci = reef_condition_index(cover, shelter_volume, juveniles)
 ```
 
-Every metric also has an in-place version (ending in `!`) taking a pre-allocated output
-array, for cases where memory is not managed by the Julia runtime, such as wrappers for
-other languages.
+Every metric that returns an array also has an in-place version (ending in `!`) taking a
+pre-allocated output array, for cases where memory is not managed by the Julia runtime, such
+as wrappers for other languages.
 
 ```@example rci
 out_rci = zeros(Float64, n_timesteps, n_locations)
