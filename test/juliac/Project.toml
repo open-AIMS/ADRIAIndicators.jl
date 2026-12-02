@@ -1,0 +1,8 @@
+[deps]
+ADRIAIndicators = "05ad51df-066f-4748-8c47-f6b67db83211"
+
+[sources]
+ADRIAIndicators = {path = "../.."}
+
+[compat]
+julia = "1.12"

@@ -13,3 +13,7 @@ build/*.dll
 # Local environments of the cookbook examples (not committed)
 docs/figures/Manifest.toml
 docs/examples/*/Manifest.toml
+
+test/juliac/build/
+test/juliac/Manifest.toml
+test/juliac/tools/Manifest.toml
