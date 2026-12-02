@@ -120,6 +120,11 @@ ensemble outputs) while maintaining a consistent API. Key design features includ
 - **In-place Operations:** All metrics provide mutating versions (indicated by appending `!`
   to the function name) to allow for memory-efficient processing of large-scale reef
   simulation data without unnecessary allocations.
+- **Flexible Numeric Types:** Arguments may use different real element types (e.g., Float32
+  model output with Float64 areas), and in-place methods compute in the precision of the
+  supplied output buffer. All in-place methods are type-stable and allocation-free, a
+  prerequisite for compiling them ahead of time with JuliaC.jl (`--trim`) for use from other
+  languages.
 - **Dependency-Free:** The core library has zero external package dependencies, ensuring
   long-term stability and ease of integration into other modeling suites.
 - **Dimensional Consistency:** Functions strictly adhere to the `[Time, Groups, Sizes,
@@ -219,16 +224,18 @@ planned for the ReefGuide tool [@ReefGuide], a web-based assessment platform.
 
 Decoupling these indicators from ecological models ensures that different coral ecology
 models such as CoralBlox, C~Scape, or observational data are summarized consistently.
-This standardized definition of metrics is essential for large-scale collaborative initiatives
-like the Reef Restoration and Adaptation Program (RRAP), while the package's zero-allocation
-design ensures that post-processing massive simulation ensembles does not become a computational
-bottleneck. Additionally, the package facilitates the sharing of metrics with other reef
-systems beyond the Great Barrier Reef, where they are currently used.
+This standardized definition of metrics is essential for large-scale collaborative
+initiatives like the Reef Restoration and Adaptation Program (RRAP), while the
+allocation-free in-place methods ensure that post-processing massive simulation ensembles
+does not become a computational bottleneck. Additionally, the package facilitates the
+sharing of metrics with other reef systems beyond the Great Barrier Reef, where they are
+currently used.
 
 # AI Usage Disclosure
 
 Gemini 2.5 Pro and Gemini 3 Pro were used in the development of tests for all implemented
 metrics in ADRIAIndicators.jl and were reviewed by the authors to ensure correctness.
+Sonnet 5.5 was used to assist in reorganizing code and extend tests.
 
 # Acknowledgements
 
