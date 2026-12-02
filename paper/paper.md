@@ -95,10 +95,14 @@ by JuliaC.jl).
 
 In the field of coral reef ecology, models such as ReefMod [@ReefMod], C~Scape [@CScape],
 and CoCoNet [@CoCoNet] have historically employed internal, custom-coded implementations for
-calculating ecological indicators. This lack of modularity often leads to duplicate
-development efforts for common metrics (e.g., Simpson’s Diversity or unit conversions) and
-can introduce subtle inconsistencies in the calculation of more complex indicators like
-Shelter Volume [@URBINABARRETO2021107151] or the Reef Condition Index [@ReefConditionIndex].
+calculating ecological indicators. As these indicators are tightly coupled to the
+individual codebases, research teams must reimplement common metrics (e.g., Simpson’s
+Diversity or unit conversions). Furthermore, the absence of a shared codebase and data
+standard can introduce subtle inconsistencies in how different models calculate complex
+indicators like Shelter Volume [@URBINABARRETO2021107151] or the Reef Condition Index
+[@ReefConditionIndex]. Siloed efforts also raise the risk of code drift as changes are made
+in the normal course of model development and improvement. Subtle discrepancies may then
+accumulate and compound, leading to ambiguity when comparing model outputs.
 
 ADRIAIndicators.jl addresses these challenges by providing a standalone, model-agnostic
 library that decouples ecological indicators from specific ecological models. This approach
@@ -109,13 +113,13 @@ decisions are based on comparable ecological signals.
 # Software Design
 
 ADRIAIndicators.jl is designed for high performance and minimal overhead, leveraging Julia's
-[@Julia] strengths in numerical computing. The package uses multiple dispatch to handle
-different output dimensions (e.g., 4D arrays for single scenarios vs. 5D arrays for
+strengths in numerical computing. The package uses multiple dispatch to handle different
+output dimensions (e.g., 4D arrays for single scenarios vs. 5D arrays for
 ensemble outputs) while maintaining a consistent API. Key design features include:
 
-- **In-place Operations:** All metrics provide mutating versions (indicated by appending `!` to the function name) to allow
-  for memory-efficient processing of large-scale reef simulation data without unnecessary
-  allocations.
+- **In-place Operations:** All metrics provide mutating versions (indicated by appending `!`
+  to the function name) to allow for memory-efficient processing of large-scale reef
+  simulation data without unnecessary allocations.
 - **Dependency-Free:** The core library has zero external package dependencies, ensuring
   long-term stability and ease of integration into other modeling suites.
 - **Dimensional Consistency:** Functions strictly adhere to the `[Time, Groups, Sizes,
@@ -163,11 +167,12 @@ The order of dimensions is always the same in ADRIAIndicators.jl,
 5. Scenarios
 
 If a dimension is missing then the order remains the same however the missing dimensions are
-excluded. Furthermore, all metrics have an option to provide a buffer as input in the cases
-where one wants to write the metric into an existing array or sub-array. This implementation
-is relied upon by functions that allocate the returned array as-well and was chosen to
-account for any decisions in the future where another language may wrap this library and
-need to pass memory that is not managed by Julia.
+excluded. Variants of indicators that mutate a buffer - indicated with an appended `!`
+following Julia convention - are also provided allowing users to write results directly into
+an existing array. The mutating implementation is relied on by functions that allocate the
+returned array. The implementation approach of allocating variants wrapping non-allocating
+methods was adopted to account for future use cases that require working with data that is
+managed outside of Julia (e.g., arrays managed by C or Python).
 
 ```julia
 import ADRIAIndicators: relative_juveniles, relative_juveniles!
@@ -179,9 +184,10 @@ n_sizes = 7
 n_locations = 3806
 
 # Raw model coral cover outputs with dimensions [timesteps ⋅ groups ⋅ sizes ⋅ locations]
-raw_model_cover = rand(Float64, n_timesteps, n_groups, n_sizes, n_locations);
+raw_model_cover = rand(n_timesteps, n_groups, n_sizes, n_locations);
 
-# Juveniles mask with dimensions [sizes]
+# Juveniles mask with dimensions [sizes] indicating which size classes are considered
+# to be juvenile
 is_juvenile = [true, true, false, false, false, false, false];
 
 # Calculate and allocate new array for metric
@@ -200,16 +206,16 @@ establishing a shared library of indicators, the package ensures that different 
 platforms can summarize raw outputs using identical mathematical formulations, facilitating
 like-for-like comparison across workflows.
 
-Currently, the package provides the mathematical definitions and computations for the metrics
-module of ADRIA.jl [@ADRIA], a decision-support platform used to evaluate coral reef intervention
-decisions. In this workflow, ADRIAIndicators.jl summarizes the
-high-dimensional spatial-demographic projections from CoralBlox [@CoralBloxCode] into standardized
-indicators, such as relative shelter volume and reef condition indices, which are then fed directly
-into ADRIA's decision-support algorithms. Similarly, CScapeInterface.jl [@CScapeInterface] leverages
-the package to post-process and export C~Scape [@CScape] simulation results, allowing these
-high-fidelity spatial projections to also be fed into ADRIA's analysis platform for the same
-analysis as CoralBlox.jl. Furthermore, usage is planned for the ReefGuide tool [@ReefGuide],
-a web-based assessment platform.
+Currently, the package provides the mathematical definitions and computations for the
+metrics module of ADRIA.jl [@ADRIA], a decision-support platform used to evaluate coral reef
+intervention decisions. In this workflow, ADRIAIndicators.jl summarizes the high-dimensional
+spatial-demographic projections from CoralBlox [@CoralBloxCode] into standardized
+indicators, such as relative shelter volume and reef condition indices, which are then fed
+directly into ADRIA's decision-support algorithms. Similarly, CScapeInterface.jl
+[@CScapeInterface] leverages the package to post-process and export C~Scape [@CScape]
+simulation results, allowing these high-fidelity spatial projections to also be fed into
+ADRIA's analysis platform for the same analysis as CoralBlox.jl. Furthermore, usage is
+planned for the ReefGuide tool [@ReefGuide], a web-based assessment platform.
 
 Decoupling these indicators from ecological models ensures that different coral ecology
 models such as CoralBlox, C~Scape, or observational data are summarized consistently.
