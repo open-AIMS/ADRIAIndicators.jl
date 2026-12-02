@@ -2,6 +2,7 @@
 
 [![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.17032475.svg)](https://doi.org/10.5281/zenodo.17032475)
 [![Documentation](https://img.shields.io/badge/docs-dev-blue)](https://open-aims.github.io/ADRIAIndicators.jl/dev/)
+[![codecov](https://codecov.io/gh/open-AIMS/ADRIAIndicators.jl/graph/badge.svg)](https://codecov.io/gh/open-AIMS/ADRIAIndicators.jl)
 
 ADRIAIndicators provides a set of standard metrics for summarizing the state of reef ecological
 model outputs.
