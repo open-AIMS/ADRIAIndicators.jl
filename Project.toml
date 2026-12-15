@@ -1,7 +1,7 @@
 name = "ADRIAIndicators"
 uuid = "05ad51df-066f-4748-8c47-f6b67db83211"
-authors = ["Daniel Tan"]
-version = "0.4.0"
+authors = ["Daniel Tan", "Takuya Iwanaga", "Rose Crocker", "Pedro Ribeiro de Almeida", "Ken Anthony", "Arne A. S. Adam", "Ryan F. Heneghan", "Michael McWilliam", "Morgan Pratchett", "Vanessa Haller-Bull", "Yves-Marie Bozec", "Anna K. Cresswell", "Juan Carlos Ortiz"]
+version = "0.4.1"
 
 [compat]
 julia = "1.11, 1.12, 1.13"
