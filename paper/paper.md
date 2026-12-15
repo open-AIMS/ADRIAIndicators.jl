@@ -19,7 +19,7 @@ authors:
     orcid: 0009-0007-4814-3261
     affiliation: 1
   - name: Ken Anthony
-    orcid:
+    orcid: 0000-0002-2383-2729
     affiliation: 2
   - name: Arne A. S. Adam
     orcid: 0000-0002-2960-7880
@@ -43,7 +43,7 @@ authors:
     orcid: 0000-0001-6740-9052
     affiliation: 1
   - name: Juan Carlos Ortiz
-    orcid:
+    orcid: 0009-0003-2816-4074
     affiliation: 1
 affiliations:
  - name: Australian Institute of Marine Science, Townsville, Queensland, Australia
