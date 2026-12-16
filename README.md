@@ -1,8 +1,11 @@
 # ADRIAIndicators.jl
 
-[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.17032475.svg)](https://doi.org/10.5281/zenodo.17032475)
-[![Documentation](https://img.shields.io/badge/docs-dev-blue)](https://open-aims.github.io/ADRIAIndicators.jl/dev/)
 [![status](https://joss.theoj.org/papers/677b03e0c4bae4215670366edf8a5567/status.svg)](https://joss.theoj.org/papers/677b03e0c4bae4215670366edf8a5567)
+[![Paper DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.17032475.svg)](https://doi.org/10.5281/zenodo.17032475)
+
+[![Package
+DOI](https://img.shields.io/badge/Package-10.25845/J495-6204.svg)](https://doi.org/10.25845/J495-6204)
+[![Documentation](https://img.shields.io/badge/docs-dev-blue)](https://open-aims.github.io/ADRIAIndicators.jl/dev/)
 [![codecov](https://codecov.io/gh/open-AIMS/ADRIAIndicators.jl/graph/badge.svg)](https://codecov.io/gh/open-AIMS/ADRIAIndicators.jl)
 
 ADRIAIndicators provides a set of standard metrics for summarizing the state of reef ecological
